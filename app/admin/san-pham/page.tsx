@@ -35,7 +35,10 @@ export default async function AdminSanPham({ searchParams }: { searchParams: { q
           <h1 className="font-display text-[22px] font-bold text-ktd-600">Sản phẩm</h1>
           <p className="text-[13px] text-ink-600">Bấm "Sửa" để mở trang sản phẩm đúng như khách thấy, có khung sửa từng phần.</p>
         </div>
-        <a href="/san-pham" target="_blank" rel="noopener" className="text-[13px] font-semibold text-ktd-600 hover:underline">Xem trang Sản phẩm trên web ↗</a>
+        <div className="flex items-center gap-4">
+          <a href="/admin/san-pham/anh-hang-loat" className="btn-primary min-h-[38px] px-4 text-[14px]">Tải ảnh hàng loạt</a>
+          <a href="/san-pham" target="_blank" rel="noopener" className="text-[13px] font-semibold text-ktd-600 hover:underline">Xem trang Sản phẩm trên web ↗</a>
+        </div>
       </div>
       <DanhSachSanPham
         ds={(ds ?? []) as SanPhamTomTat[]}

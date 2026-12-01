@@ -756,3 +756,33 @@ export async function themHang(_: unknown, formData: FormData): Promise<{ loi?: 
     return { loi: loiCua(e) }
   }
 }
+
+/**
+ * Tải ảnh hàng loạt (team đề nghị 30/11/2026): gắn các ảnh đã xử lý (xuLyAnh)
+ * vào một sản phẩm. `thay`: bỏ ảnh cũ; `them`: nối sau ảnh đang có. Tối đa 5 ảnh.
+ * Cất bản cũ vào lịch sử để Hoàn tác ở trang sửa sản phẩm.
+ */
+export async function ganAnhSanPham(
+  part: string,
+  duong: string[],
+  cheDo: 'thay' | 'them',
+  batHien: boolean
+): Promise<KetQua> {
+  try {
+    await batBuocDangNhap()
+    const sb = supabaseServer()
+    const { data: cu } = await sb.from('products').select(COT_SAN_PHAM).eq('part', part).maybeSingle()
+    if (!cu) return { ok: false, loi: `Không có sản phẩm mã ${part}.` }
+    const anhCu = (cu as { images?: string[] }).images ?? []
+    const images = (cheDo === 'them' ? [...anhCu, ...duong] : duong).filter(Boolean).slice(0, 5)
+    await sb.from('noi_dung_lich_su').insert({ khoa: `sp.${part}`, du_lieu: cu })
+    const ban: Record<string, unknown> = { images, updated_at: new Date().toISOString() }
+    if (batHien && images.length) ban.visible = true
+    const { error } = await sb.from('products').update(ban).eq('part', part)
+    if (error) return { ok: false, loi: error.message }
+    lamTuoi()
+    return { ok: true, thongBao: `${images.length} ảnh` }
+  } catch (e) {
+    return { ok: false, loi: loiCua(e) }
+  }
+}
