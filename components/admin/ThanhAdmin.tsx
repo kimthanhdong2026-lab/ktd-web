@@ -22,6 +22,8 @@ const MUC = [
 /** Thanh trên cùng của trang quản trị: tên mục, "Xem web", đăng xuất. */
 export function ThanhAdmin({ email, soBaoGiaMoi = 0 }: { email: string; soBaoGiaMoi?: number }) {
   const pathname = usePathname()
+  // Trang xem trước bài viết mở trong khung riêng — không cần thanh quản trị.
+  if (pathname.endsWith('/xem-truoc')) return null
   return (
     <div className="sticky top-0 z-[60] border-b border-ktd-700 bg-ktd-800 text-white">
       <div className="mx-auto flex h-12 max-w-[1600px] items-center gap-4 px-4">

@@ -31,7 +31,7 @@ export function DanhSachBaiViet({ ds, coBang }: { ds: BaiViet[]; coBang: boolean
             <th className="px-3 py-2.5 font-semibold">Tiêu đề</th>
             <th className="px-3 py-2.5 font-semibold">Chuyên mục</th>
             <th className="px-3 py-2.5 font-semibold">Ngày</th>
-            <th className="px-3 py-2.5 font-semibold">Hiện trên web</th>
+            <th className="px-3 py-2.5 font-semibold">Trạng thái</th>
             <th className="px-3 py-2.5"></th>
           </tr>
         </thead>
@@ -50,12 +50,12 @@ export function DanhSachBaiViet({ ds, coBang }: { ds: BaiViet[]; coBang: boolean
               <td className="px-3 py-2">
                 <label className="inline-flex cursor-pointer items-center gap-2">
                   <input type="checkbox" checked={r.visible} disabled={dangLuu || !coBang} onChange={(e) => anHien(r.slug, e.target.checked)} className="h-4 w-4 accent-ktd-600" />
-                  <span className="text-[13px] text-ink-700">{r.visible ? 'Hiện' : 'Ẩn'}</span>
+                  <span className="text-[13px] text-ink-700">{r.visible ? 'Đã đăng' : 'Nháp'}</span>
                 </label>
               </td>
               <td className="px-3 py-2 text-right">
                 {coBang ? (
-                  <Link href={`/admin/tin-tuc/${r.slug}`} className="whitespace-nowrap font-semibold text-ktd-600 hover:underline">Sửa →</Link>
+                  <Link href={`/admin/tin-tuc/${r.slug}`} className="whitespace-nowrap font-semibold text-ktd-600 hover:underline">Soạn →</Link>
                 ) : (
                   <span className="text-ink-300">Sửa →</span>
                 )}

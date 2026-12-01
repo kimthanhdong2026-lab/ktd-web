@@ -128,3 +128,48 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* -------------------------------------------------------------------------
+   Nội dung bài viết từ trình soạn thảo (01/12/2026). Dùng chung cho trang bài
+   viết trên web và khung soạn ở trang quản trị — soạn thấy sao, web hiện vậy.
+   Cùng cỡ chữ, màu với thân bài kiểu cũ (components/news/ThanBai.tsx).
+   ------------------------------------------------------------------------- */
+.bai-noi-dung { @apply text-[17px] leading-[1.8] text-ink-700; overflow-wrap: anywhere; }
+.bai-noi-dung::after { content: ''; display: table; clear: both; }
+.bai-noi-dung > * + * { margin-top: 1.1rem; }
+.bai-noi-dung h2 { @apply mt-9 font-display text-[24px] font-bold leading-snug text-ink-900; }
+.bai-noi-dung h3 { @apply mt-7 font-display text-[19px] font-bold leading-snug text-ink-900; }
+.bai-noi-dung strong { @apply font-semibold text-ink-900; }
+.bai-noi-dung a { @apply font-medium text-ktd-600 underline underline-offset-2; }
+.bai-noi-dung ul { @apply list-disc pl-6 marker:text-ktd-600; }
+.bai-noi-dung ol { @apply list-decimal pl-6 marker:text-ktd-600; }
+.bai-noi-dung li + li { margin-top: 0.35rem; }
+.bai-noi-dung li > p { margin: 0; }
+.bai-noi-dung blockquote { @apply border-l-4 border-ktd-600 bg-surface px-5 py-3 italic text-ink-700; }
+.bai-noi-dung hr { @apply my-8 border-hairline; }
+.bai-noi-dung table { @apply block w-full max-w-full overflow-x-auto border-collapse text-[14px]; }
+.bai-noi-dung th, .bai-noi-dung td { @apply border border-hairline px-3 py-2 align-top; min-width: 80px; }
+.bai-noi-dung th { @apply bg-surface text-left font-semibold text-ink-900; }
+.bai-noi-dung th p, .bai-noi-dung td p { margin: 0; }
+.bai-noi-dung figure.hinh { margin-left: auto; margin-right: auto; }
+.bai-noi-dung figure.hinh img { @apply h-auto w-full rounded-lg; }
+.bai-noi-dung figure.hinh figcaption { @apply mt-2 text-center text-[14px] leading-snug text-ink-500; }
+.bai-noi-dung figure.hinh figcaption:empty { display: none; }
+.bai-noi-dung figure.hinh-lon { width: 100%; }
+.bai-noi-dung figure.hinh-vua { width: 60%; }
+.bai-noi-dung figure.hinh-nho { width: 36%; }
+.bai-noi-dung figure.hinh-trai:not(.hinh-lon) { float: left; margin: 0.3rem 1.5rem 1rem 0; }
+.bai-noi-dung figure.hinh-phai:not(.hinh-lon) { float: right; margin: 0.3rem 0 1rem 1.5rem; }
+@media (max-width: 640px) {
+  /* Điện thoại: ảnh luôn rộng hết khung, không chữ chạy quanh. */
+  .bai-noi-dung figure.hinh { width: 100% !important; float: none !important; margin: 0 !important; }
+}
+
+/* Chỉ trong khung soạn thảo */
+.trinh-soan p.is-editor-empty:first-child::before { content: attr(data-placeholder); @apply pointer-events-none float-left h-0 text-ink-300; }
+.trinh-soan figure.hinh.ProseMirror-selectednode img { outline: 3px solid theme('colors.ktd.600'); outline-offset: 2px; }
+.trinh-soan .selectedCell { @apply bg-ktd-50; }
+.trinh-soan .tableWrapper { overflow-x: auto; }
+.trinh-soan .column-resize-handle { @apply absolute bottom-0 right-[-2px] top-0 w-1 bg-ktd-600; pointer-events: none; }
+.trinh-soan.resize-cursor { cursor: col-resize; }
+.trinh-soan td, .trinh-soan th { position: relative; }

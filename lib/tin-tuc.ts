@@ -4,7 +4,7 @@
  * Chưa chạy 0023 thì lùi về ba bài mẫu trong lib/ktd-data.ts, nên đẩy mã
  * trước hay chạy SQL trước đều không làm web sập.
  */
-import { fileUrl, rest } from '@/lib/db'
+import { fileUrl, restCoThe } from '@/lib/db'
 import type { Locale } from '@/lib/i18n'
 import { NEWS, NEWS_CATEGORIES, NEWS_CATEGORIES_EN } from '@/lib/ktd-data'
 
@@ -27,7 +27,15 @@ export interface BaiViet {
   body: string[]
   /** URL ảnh 16:9. */
   image?: string
+  /** Mô tả ảnh đại diện (ALT). */
+  imageAlt?: string
   visible: boolean
+  /** Thân bài HTML từ trình soạn thảo (đã lọc). Có thì web dùng thay `body`. */
+  html?: string
+  /** SEO: trống thì dùng tiêu đề / tóm tắt. */
+  seoTitle?: string
+  seoDesc?: string
+  tuKhoa?: string[]
 }
 
 interface Dong {
@@ -42,6 +50,14 @@ interface Dong {
   body_en: string[] | null
   image: string | null
   visible: boolean
+  noi_dung_vi?: string | null
+  noi_dung_en?: string | null
+  seo_title_vi?: string | null
+  seo_title_en?: string | null
+  seo_desc_vi?: string | null
+  seo_desc_en?: string | null
+  seo_tu_khoa?: string[] | null
+  anh_alt?: string | null
 }
 
 export const tenChuyenMuc = (cat: MaChuyenMuc, lang: Locale) =>
@@ -69,7 +85,12 @@ const tuDong = (r: Dong, lang: Locale): BaiViet => ({
   excerpt: pick(r.excerpt_en, r.excerpt_vi, lang),
   body: pick(r.body_en, r.body_vi ?? [], lang).map(anhTrongBai),
   image: fileUrl(r.image),
+  imageAlt: r.anh_alt || undefined,
   visible: r.visible,
+  html: (lang === 'en' ? r.noi_dung_en || r.noi_dung_vi : r.noi_dung_vi) || undefined,
+  seoTitle: (lang === 'en' ? r.seo_title_en || r.seo_title_vi : r.seo_title_vi) || undefined,
+  seoDesc: (lang === 'en' ? r.seo_desc_en || r.seo_desc_vi : r.seo_desc_vi) || undefined,
+  tuKhoa: r.seo_tu_khoa ?? [],
 })
 
 /** Ba bài mẫu trong mã, cùng khuôn với bảng. */
@@ -86,14 +107,14 @@ function baiMau(lang: Locale): BaiViet[] {
 }
 
 const COT = 'slug,cat,ngay,title_vi,title_en,excerpt_vi,excerpt_en,body_vi,body_en,image,visible'
+/** Thêm các cột của trình soạn thảo (0026). Chưa chạy 0026 thì restCoThe đọc lại bằng COT. */
+const COT_MOI = COT + ',noi_dung_vi,noi_dung_en,seo_title_vi,seo_title_en,seo_desc_vi,seo_desc_en,seo_tu_khoa,anh_alt'
 
 /** Danh sách bài, mới nhất trước. `caAn` cho trang quản trị. */
 export async function layBaiViet(lang: Locale, tuyChon: { moi?: boolean; caAn?: boolean } = {}): Promise<BaiViet[]> {
   try {
-    const rows = await rest<Dong[]>(
-      `bai_viet?select=${COT}${tuyChon.caAn ? '' : '&visible=eq.true'}&order=ngay.desc,created_at.desc`,
-      tuyChon.moi ? { revalidate: 0 } : undefined
-    )
+    const duoi = `${tuyChon.caAn ? '' : '&visible=eq.true'}&order=ngay.desc,created_at.desc`
+    const rows = await restCoThe<Dong[]>(`bai_viet?select=${COT_MOI}${duoi}`, `bai_viet?select=${COT}${duoi}`, tuyChon.moi ? { revalidate: 0 } : undefined)
     return rows.map((r) => tuDong(r, lang))
   } catch {
     return baiMau(lang)
@@ -102,7 +123,8 @@ export async function layBaiViet(lang: Locale, tuyChon: { moi?: boolean; caAn?: 
 
 export async function layBai(slug: string, lang: Locale, tuyChon: { moi?: boolean } = {}): Promise<BaiViet | undefined> {
   try {
-    const rows = await rest<Dong[]>(`bai_viet?select=${COT}&slug=eq.${encodeURIComponent(slug)}&limit=1`, tuyChon.moi ? { revalidate: 0 } : undefined)
+    const duoi = `&slug=eq.${encodeURIComponent(slug)}&limit=1`
+    const rows = await restCoThe<Dong[]>(`bai_viet?select=${COT_MOI}${duoi}`, `bai_viet?select=${COT}${duoi}`, tuyChon.moi ? { revalidate: 0 } : undefined)
     return rows[0] ? tuDong(rows[0], lang) : undefined
   } catch {
     return baiMau(lang).find((b) => b.slug === slug)

@@ -21,9 +21,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const bai = await layBai(params.slug, lang)
   if (!bai) return { title: dict(lang).product.notFound }
   return {
-    title: bai.title,
-    description: bai.excerpt.slice(0, 155),
+    title: bai.seoTitle || bai.title,
+    description: (bai.seoDesc || bai.excerpt).slice(0, 160),
+    keywords: bai.tuKhoa?.length ? bai.tuKhoa : undefined,
     alternates: { canonical: `/tin-tuc/${params.slug}` },
+    openGraph: bai.image ? { images: [{ url: bai.image, alt: bai.imageAlt ?? bai.title }] } : undefined,
   }
 }
 

@@ -41,7 +41,7 @@ export function TrangBaiViet({
           <p className="mb-8 text-sm text-[#9aa3ad]">{bai.date}</p>
           <div className="placeholder-hatch relative mb-8 flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-ink-100">
             {bai.image ? (
-              <Image src={bai.image} alt="" fill sizes="(max-width: 768px) 100vw, 680px" className="object-cover" />
+              <Image src={bai.image} alt={bai.imageAlt ?? bai.title} fill sizes="(max-width: 768px) 100vw, 680px" className="object-cover" />
             ) : (
               <span className="relative font-mono text-[13px] text-[#9aa3ad]">{t.news.imagePlaceholder}</span>
             )}
@@ -53,7 +53,10 @@ export function TrangBaiViet({
         'bai.than',
         <div>
           <p className="mb-5 text-lg leading-[1.8] text-ink-700">{bai.excerpt}</p>
-          {bai.body.length ? (
+          {bai.html ? (
+            // HTML từ trình soạn thảo, đã lọc an toàn khi lưu (lib/bai-viet-lam-sach.ts).
+            <div className="bai-noi-dung mb-5" dangerouslySetInnerHTML={{ __html: bai.html }} />
+          ) : bai.body.length ? (
             <ThanBai doan={bai.body} />
           ) : (
             <p className="mb-5 text-[17px] leading-[1.8] text-ink-700">{t.news.bodyPlaceholder}</p>
