@@ -103,10 +103,9 @@ export async function TrangGioiThieu({ lang, moi = false, khung = (_, n) => n }:
               {t.about.photos.map((caption, i) => (
                 <li key={i} className="placeholder-hatch relative flex aspect-[4/3] flex-col items-center justify-center gap-2 overflow-hidden rounded-lg bg-ink-100">
                   {anh[i] ? (
-                    <>
-                      <Image src={anh[i]!} alt={caption} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
-                      <span className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-4 pb-3 pt-8 text-white ${CHU.vua}`}>{caption}</span>
-                    </>
+                    // Chỉ giữ ảnh, không đè chữ lên ảnh (team đề nghị 30/11/2026);
+                    // chú thích vẫn là mô tả ảnh (ALT) cho Google và trình đọc màn hình.
+                    <Image src={anh[i]!} alt={caption} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
                   ) : (
                     <>
                       <span className={`relative font-mono text-[#8b949e] ${CHU.nho}`}>{t.about.photoPlaceholder}</span>

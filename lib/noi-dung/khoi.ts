@@ -205,9 +205,9 @@ export const KHOI_GIOI_THIEU: Khoi[] = [
     khoa: 'gioi-thieu.anh',
     so: 2,
     ten: 'Ba ảnh giới thiệu',
-    moTa: 'Ảnh 4:3. Chưa có ảnh thì ô hiện nền kẻ và chú thích.',
+    moTa: 'Ảnh 4:3. Chữ không hiện trên ảnh — chỉ là mô tả ảnh cho Google. Chưa có ảnh thì ô hiện nền kẻ và chữ.',
     truong: [
-      { duong: 'about.photos', nhan: 'Chú thích ba ảnh', kieu: 'danh-sach', toiThieu: 3, toiDa: 3 },
+      { duong: 'about.photos', nhan: 'Mô tả ba ảnh (ALT, cho Google)', kieu: 'danh-sach', toiThieu: 3, toiDa: 3 },
       { duong: 'anh1', nhan: 'Ảnh 1', kieu: 'anh', chung: true, khungAnh: { rong: 1200, cao: 900, kieu: 'cover' } },
       { duong: 'anh2', nhan: 'Ảnh 2', kieu: 'anh', chung: true, khungAnh: { rong: 1200, cao: 900, kieu: 'cover' } },
       { duong: 'anh3', nhan: 'Ảnh 3', kieu: 'anh', chung: true, khungAnh: { rong: 1200, cao: 900, kieu: 'cover' } },

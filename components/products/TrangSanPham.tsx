@@ -10,6 +10,9 @@ import { PHONES, ZALO_URL } from '@/lib/constants'
 import { href, type Dictionary, type Locale } from '@/lib/i18n'
 import type { Product } from '@/lib/ktd-data'
 
+/** Nhãn dòng thông số chứa danh sách mã phụ / series (VI và EN). */
+const NHAN_MA_PHU = new Set(['các mã cùng dòng', 'các mũi trong bộ', 'models in this series', 'burrs in the set'])
+
 /** Bọc một phần của trang: web để nguyên, màn hình quản trị bọc khung "Sửa". */
 export type KhungSanPham = (khoa: 'sp.anh' | 'sp.dau' | 'sp.tab', node: ReactNode) => ReactNode
 
@@ -33,6 +36,12 @@ export function TrangSanPham({
   const path = (p: string) => href(p, lang)
   const brand = product.brandLabel
   const category = product.categoryLabel
+  // Dòng mã phụ / series (lúc nạp ghi vào bảng thông số với nhãn "Các mã cùng
+  // dòng", "Các mũi trong bộ") hiện thành dòng "Mã sản phẩm" dưới Mã hàng và bỏ
+  // khỏi bảng thông số — team đề nghị 30/11/2026.
+  const laDongMa = ([k]: [string, string]) => NHAN_MA_PHU.has(k.trim().toLowerCase())
+  const maPhu = (product.specs ?? []).filter(laDongMa).map(([, v]) => v).join(', ')
+  const sp: Product = maPhu ? { ...product, specs: (product.specs ?? []).filter((r) => !laDongMa(r)) } : product
 
   return (
     <div className="container-ktd pb-16 pt-6 md:pb-24">
@@ -42,7 +51,7 @@ export function TrangSanPham({
         <span className="text-ink-900">{product.name}</span>
       </nav>
 
-      <div className="mb-16 grid items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      <div className="mb-10 grid items-start gap-10 lg:mb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         {khung('sp.anh', <ProductGallery part={product.part} images={product.images} />)}
 
         {khung(
@@ -60,6 +69,12 @@ export function TrangSanPham({
                 <dt className="w-[110px] flex-shrink-0 text-sm text-ink-500">{t.product.partNo}</dt>
                 <dd className="part-no text-lg font-semibold text-ink-900">{product.part}</dd>
               </div>
+              {maPhu && (
+                <div className="flex items-start gap-4">
+                  <dt className="w-[110px] flex-shrink-0 pt-0.5 text-sm text-ink-500">{t.product.partCodes}</dt>
+                  <dd className="part-no text-[14px] leading-relaxed text-ink-700">{maPhu}</dd>
+                </div>
+              )}
               <div className="flex items-center gap-4">
                 <dt className="w-[110px] flex-shrink-0 text-sm text-ink-500">{t.product.brand}</dt>
                 <dd className="font-display text-[15px] font-semibold text-ink-900">{brand}</dd>
@@ -97,7 +112,7 @@ export function TrangSanPham({
         )}
       </div>
 
-      {khung('sp.tab', <ProductTabs product={product} lang={lang} />)}
+      {khung('sp.tab', <ProductTabs product={sp} lang={lang} />)}
 
       {related.length > 0 && (
         <section className="mb-14">
@@ -129,7 +144,8 @@ export function TrangSanPham({
         <div className="flex flex-col items-start gap-2.5">
           <h2 className="font-display text-xl font-bold text-white">{t.product.requestQuote}</h2>
           <p className="text-sm leading-relaxed text-ktd-100">{t.product.quoteBody}</p>
-          <QuoteButton addPart={product.part} addName={product.name} addBrand={product.brandLabel} className="mt-1">
+          {/* Nền trắng chữ xanh như nút Hotline để khách dễ thấy — team đề nghị 30/11/2026. */}
+          <QuoteButton addPart={product.part} addName={product.name} addBrand={product.brandLabel} className="btn mt-1 bg-white text-ktd-600 hover:bg-ktd-50">
             {t.product.sendQuote}
           </QuoteButton>
         </div>

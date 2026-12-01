@@ -108,7 +108,8 @@ export function TaiPdf({ nhan, thuMuc, tenFile, giaTri, onDoi }: { nhan: string;
   const [loi, setLoi] = useState<string | null>(null)
   const chon = async (f?: File) => {
     if (!f) return
-    if (f.size > 50 * 1024 * 1024) return setLoi('File quá 50 MB.')
+    if (f.size > 50 * 1024 * 1024)
+      return setLoi(`File nặng ${(f.size / 1048576).toFixed(0)} MB, quá giới hạn 50 MB của kho. Nén nhỏ file (ví dụ bằng ilovepdf.com) rồi tải lại.`)
     setLoi(null)
     setDangTai(true)
     const r = await taiLenKho(f, `${thuMuc}/${tenFile}-${Date.now().toString(36)}.pdf`)
@@ -134,6 +135,7 @@ export function TaiPdf({ nhan, thuMuc, tenFile, giaTri, onDoi }: { nhan: string;
         {giaTri && (
           <button type="button" onClick={() => onDoi('')} className="text-[13px] text-ink-500 hover:text-red-700">Bỏ file</button>
         )}
+        <span className="text-[12px] text-ink-500">Tối đa 50 MB · giữ nguyên chất lượng file</span>
       </div>
       {loi && <p className="mt-1 text-[12px] text-red-700">{loi}</p>}
     </div>

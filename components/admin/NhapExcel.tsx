@@ -16,7 +16,8 @@ export function NhapExcel() {
   const [chon, setChon] = useState<string[]>([])
   const [kq, setKq] = useState<KetQuaKiem[] | null>(null)
   const [xoaKhongCoTrongFile, setXoa] = useState(false)
-  const [anMoi, setAnMoi] = useState(false)
+  // Mặc định ẨN sản phẩm mới cho tới khi có ảnh (anh Nam chốt 01/12/2026).
+  const [anMoi, setAnMoi] = useState(true)
   const [loi, setLoi] = useState<string | null>(null)
   const [xong, setXong] = useState<string | null>(null)
   const [buoc, setBuoc] = useState<string | null>(null)

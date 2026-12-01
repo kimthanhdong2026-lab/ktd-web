@@ -5,6 +5,12 @@ import { pdfLine, productSectors, type Product } from '@/lib/ktd-data'
 import { DEFAULT_LOCALE, dict, type Locale } from '@/lib/i18n'
 import { cx } from '@/lib/utils'
 
+/** Viết hoa chữ cái đầu dòng (dữ liệu nhập có dòng bắt đầu chữ thường) — team đề nghị 30/11/2026. */
+const hoaDau = (s: string) => {
+  const t = s.trim()
+  return t ? t.charAt(0).toLocaleUpperCase('vi') + t.slice(1) : t
+}
+
 /**
  * Các tab chỉ hiện khi thật sự có nội dung — sản phẩm nhập từ dữ liệu hãng
  * chưa có bảng thông số, nếu vẫn hiện tab rỗng thì khách bấm vào lại thấy
@@ -39,7 +45,7 @@ export function ProductTabs({
       <div
         role="tablist"
         aria-label={T.product.tabs.desc}
-        className="mb-8 flex gap-1 overflow-x-auto border-b border-hairline"
+        className="mb-6 flex gap-1 overflow-x-auto border-b border-hairline md:mb-8"
       >
         {tabs.map((t) => (
           <button
@@ -79,26 +85,22 @@ export function ProductTabs({
           ))}
 
         {tab === 'spec' && product.specs?.length && (
-          <div className="table-scroll">
-            <table className="w-full min-w-[520px] border-collapse overflow-hidden rounded-md border border-hairline">
-              <caption className="sr-only">Thông số kỹ thuật {product.name}</caption>
-              <tbody>
-                {product.specs.map(([k, v], i) => (
-                  <tr key={k} className={i % 2 ? 'bg-surface' : 'bg-white'}>
-                    <th
-                      scope="row"
-                      className="w-[280px] border-b border-hairline px-5 py-3.5 text-left text-sm font-semibold text-ink-500"
-                    >
-                      {k}
-                    </th>
-                    <td className="border-b border-hairline px-5 py-3.5 text-[15px] text-ink-900">
-                      {v}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          // Điện thoại: nhãn trên, giá trị dưới — không phải lướt ngang (team đề
+          // nghị 30/11/2026). Từ sm trở lên: hai cột như bảng.
+          <dl className="overflow-hidden rounded-md border border-hairline">
+            {product.specs.map(([k, v], i) => (
+              <div
+                key={`${k}-${i}`}
+                className={cx(
+                  'border-b border-hairline px-4 py-3 last:border-b-0 sm:grid sm:grid-cols-[minmax(160px,32%)_1fr] sm:gap-6 sm:px-5 sm:py-3.5',
+                  i % 2 ? 'bg-surface' : 'bg-white'
+                )}
+              >
+                {k.trim() && <dt className="mb-1 text-[13px] font-semibold text-ink-500 sm:mb-0 sm:text-sm">{hoaDau(k)}</dt>}
+                <dd className={cx('text-[15px] leading-relaxed text-ink-900', !k.trim() && 'sm:col-span-2')}>{hoaDau(v)}</dd>
+              </div>
+            ))}
+          </dl>
         )}
 
         {tab === 'app' && (
@@ -108,7 +110,7 @@ export function ProductTabs({
                 key={a}
                 className="rounded-md border border-ktd-100 bg-ktd-50 px-4 py-2.5 text-[15px] text-ktd-700"
               >
-                {a}
+                {hoaDau(a)}
               </li>
             ))}
           </ul>

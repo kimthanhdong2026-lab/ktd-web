@@ -27,8 +27,17 @@ export async function taiLenKho(file: File, duong: string): Promise<KetQuaTai> {
   const { error } = await supabaseBrowser()
     .storage.from('ktd')
     .upload(duong, file, { upsert: true, contentType: file.type || undefined, cacheControl: '3600' })
-  if (error) return { ok: false, loi: error.message }
+  if (error) return { ok: false, loi: loiTiengViet(error.message) }
   return { ok: true, duong }
+}
+
+/** Lỗi tiếng Anh của kho file → câu tiếng Việt admin đọc hiểu. */
+function loiTiengViet(m: string): string {
+  if (/exceeded the maximum allowed size|payload too large|413/i.test(m))
+    return 'File vượt quá 50 MB — giới hạn mỗi file của kho. Nén nhỏ file (ví dụ bằng ilovepdf.com) rồi tải lại.'
+  if (/mime type|not supported/i.test(m)) return 'Kho không nhận loại file này (chỉ nhận ảnh JPG, PNG, WebP và PDF).'
+  if (/jwt|not authorized|row-level security|unauthorized/i.test(m)) return 'Phiên đăng nhập đã hết hạn — đăng nhập lại rồi tải lại.'
+  return `Không tải lên được: ${m}`
 }
 
 /** Tên file tạm, duy nhất, giữ đuôi gốc. */
