@@ -19,8 +19,16 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ''
 const BUCKET = 'ktd'
 
-/** Bao lâu thì Next hỏi lại Supabase. Dữ liệu sản phẩm đổi theo ngày, không theo giây. */
-const REVALIDATE = 300
+/**
+ * Bao lâu thì Next tự hỏi lại Supabase. Mọi chỗ lưu trong trang quản trị đã gọi
+ * revalidateTag(THE_DU_LIEU) nên nội dung mới lên web NGAY; con số này chỉ là
+ * lưới an toàn cho thay đổi làm thẳng trong Supabase.
+ *
+ * 07/12/2026: từ 300 giây lên 1 ngày. Với 300 giây, cứ 5 phút mỗi trang (gần
+ * 1.000 trang × 2 thứ tiếng) lại hết hạn và bị dựng lại khi Google ghé — đó là
+ * phần lớn CPU làm gói Vercel Hobby bị khoá ngày 06/12.
+ */
+const REVALIDATE = 86400
 
 export const missingConfig = !URL_ || !KEY
 

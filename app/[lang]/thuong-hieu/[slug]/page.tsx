@@ -7,7 +7,6 @@ import { tuDien } from '@/lib/noi-dung'
 
 interface PageProps {
   params: { slug: string; lang: string }
-  searchParams?: { nhom?: string; q?: string }
 }
 
 export async function generateStaticParams() {
@@ -37,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  * Trang riêng của hãng. Phần vẽ nằm ở components/brands/TrangHang.tsx — cùng
  * một mã với màn hình quản trị /admin/thuong-hieu/<slug>.
  */
-export default async function BrandPage({ params, searchParams }: PageProps) {
+export default async function BrandPage({ params }: PageProps) {
   const lang: Locale = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE
   const b = await getBrandPage(params.slug, lang)
   if (!b) notFound()
@@ -46,14 +45,11 @@ export default async function BrandPage({ params, searchParams }: PageProps) {
   // Chỉ những nhóm hãng này thực sự có hàng — yêu cầu của Mr Nam. Quan hệ
   // hãng ↔ nhóm không ai khai báo, nó rơi ra từ việc gắn sản phẩm.
   const nhoms = await getBrandCategories(b.slug, lang)
-  const dangChon =
-    searchParams?.nhom && nhoms.some((n) => n.slug === searchParams.nhom) ? searchParams.nhom : undefined
 
-  // Từ khoá khách gõ ở ô tìm trong trang hãng — mục TH08 của "Sửa web 5".
-  const tuKhoa = (searchParams?.q ?? '').trim().slice(0, 100)
+  // Trang TĨNH chứa mọi sản phẩm của hãng; ô tìm và ô chọn nhóm (?q=&nhom=,
+  // mục TH08 "Sửa web 5") lọc ở trình duyệt — xem components/brands/SanPhamHang.tsx.
+  // Không đọc searchParams ở đây: đọc là trang thành động, mỗi lượt xem tốn CPU.
+  const kq = await browseProducts({ brands: [b.slug], limit: 200, lang })
 
-  // Chưa chọn nhóm nào thì hiện toàn bộ sản phẩm của hãng.
-  const kq = await browseProducts({ q: tuKhoa, brands: [b.slug], categories: dangChon ? [dangChon] : [], limit: 200, lang })
-
-  return <TrangHang b={b} lang={lang} t={t} sanPham={{ nhoms, dangChon, tuKhoa, items: kq.items, total: kq.total }} />
+  return <TrangHang b={b} lang={lang} t={t} sanPham={{ nhoms, items: kq.items }} />
 }

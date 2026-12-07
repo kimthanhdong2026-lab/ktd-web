@@ -75,7 +75,7 @@ export default async function AdminSuaHang({ params, searchParams }: { params: {
                 b={b}
                 lang={lang}
                 t={t}
-                sanPham={{ nhoms, dangChon: undefined, tuKhoa: '', items: kq.items, total: kq.total }}
+                sanPham={{ nhoms, items: kq.items }}
                 khung={(k, node) => (
                   <KhungSua key={k} khoa={k} so={k === 'hang.dau' ? 1 : 2} ten={k === 'hang.dau' ? 'Phần đầu trang hãng' : 'Ba khối nội dung'} dangSua={nhom}>
                     {node}

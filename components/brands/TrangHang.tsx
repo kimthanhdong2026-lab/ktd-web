@@ -1,8 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ProductCard } from '@/components/ProductCard'
-import { BrandGroupFilter } from '@/components/brands/BrandGroupFilter'
+import { SanPhamHang } from '@/components/brands/SanPhamHang'
 import { NhanXuatXu } from '@/components/brands/NhanXuatXu'
 import { IconCheck, IconGear, IconLayers, IconShield } from '@/components/Icons'
 import { href, type Dictionary, type Locale } from '@/lib/i18n'
@@ -13,10 +12,8 @@ export type KhungHang = (khoa: 'hang.dau' | 'hang.khoi', node: ReactNode) => Rea
 
 export interface PhanSanPham {
   nhoms: { slug: string; name: string; parent: string | null; count: number }[]
-  dangChon?: string
-  tuKhoa: string
+  /** Toàn bộ sản phẩm của hãng — lọc theo ?q=&nhom= làm ở trình duyệt (SanPhamHang). */
   items: Product[]
-  total: number
 }
 
 /** Một trong ba khối nội dung: icon tròn, tiêu đề, danh sách có dấu tích. */
@@ -70,7 +67,7 @@ export function TrangHang({
   khung?: KhungHang
 }) {
   const path = (p: string) => href(p, lang)
-  const { nhoms, dangChon, tuKhoa, items, total } = sanPham
+  const { nhoms, items } = sanPham
 
   return (
     /*
@@ -173,33 +170,22 @@ export function TrangHang({
           {/* Gạch chân ngắn dưới tiêu đề, như bản demo */}
           <span aria-hidden="true" className="mb-5 block h-[3px] w-20 rounded bg-ktd-600" />
           {/* Ô tìm + ô chọn nhóm + nút Tìm kiếm — mục TH08 của "Sửa web 5". */}
-          <BrandGroupFilter
+          <SanPhamHang
             nhoms={nhoms}
-            dangChon={dangChon}
-            tuKhoa={tuKhoa}
+            items={items}
             nhan={{
               placeholder: t.brandPage.searchPlaceholder(b.name),
               nhom: t.brandPage.filterLabel,
               tatCa: t.brandPage.filterAll,
               tim: t.brandPage.searchButton,
-              hienThi: t.brandPage.showing(total),
+              // Số 987654321 được SanPhamHang thay bằng số sản phẩm đang hiện.
+              hienThiMau: t.brandPage.showing(987654321),
               xoa: t.brandPage.clear,
+              khongKhop: t.brandPage.noMatch,
+              nhomTrong: t.brandPage.groupEmpty,
+              trong: t.brandPage.empty,
             }}
           />
-
-          {items.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {items.map((p) => (
-                <ProductCard key={p.part} product={p} />
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-2xl border border-hairline bg-white px-5 py-16 text-center text-[16px] text-ink-600">
-              {/* Nhóm trống là chuyện bình thường: ô chọn liệt kê đủ nhóm hãng
-                  phân phối, kể cả nhóm chưa đưa sản phẩm lên web. */}
-              {tuKhoa ? t.brandPage.noMatch : dangChon ? t.brandPage.groupEmpty : t.brandPage.empty}
-            </p>
-          )}
         </section>
       </div>
     </div>

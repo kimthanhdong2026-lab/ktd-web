@@ -7,8 +7,11 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
-      disallow: ['/tim-kiem', '/bao-gia'],
+      // Trang danh sách có lọc (?q=, ?sort=, ?trang=, ?nhom=, nhiều bộ lọc…) dựng
+      // mới ở máy chủ cho MỖI địa chỉ — máy tìm kiếm bò hết các tổ hợp là tốn
+      // CPU Vercel vô ích (07/12/2026). Chỉ cho bò trang lọc theo một nhóm.
+      allow: ['/', '/san-pham?category=', '/en/san-pham?category='],
+      disallow: ['/tim-kiem', '/bao-gia', '/admin', '/*?'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   }
