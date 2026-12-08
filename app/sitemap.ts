@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
-import { NEWS } from '@/lib/ktd-data'
+import { layBaiViet } from '@/lib/tin-tuc'
+import { DEFAULT_LOCALE } from '@/lib/i18n/config'
 import { getAllProductSlugs, getBrandPages } from '@/lib/db'
 import { LOCALES, href } from '@/lib/i18n'
 
@@ -42,10 +43,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   )
 
+  // Bài đang hiện, lấy từ bảng bai_viet (trước 08/12/2026 lấy nhầm 3 bài mẫu
+  // trong mã nên Google không thấy các bài thật).
+  const bai = await layBaiViet(DEFAULT_LOCALE)
   const articles: MetadataRoute.Sitemap = LOCALES.flatMap((lang) =>
-    NEWS.map((n) => ({
+    bai.map((n) => ({
       url: `${SITE_URL}${href(`/tin-tuc/${n.slug}`, lang)}`,
-      lastModified: now,
+      lastModified: new Date(`${n.ngay}T00:00:00+07:00`),
       changeFrequency: 'yearly' as const,
       priority: 0.5,
     }))
