@@ -24,7 +24,10 @@ import {
  * Biến môi trường (đặt ở Vercel, KHÔNG có tiền tố NEXT_PUBLIC_):
  *   RESEND_API_KEY              khoá của tài khoản Resend — thiếu thì không gửi email
  *   RFQ_INBOX                   hộp thư nhận, mặc định info@kimthanhdong.com (KTD chốt 08/11/2026)
- *   RFQ_FROM                    địa chỉ gửi, phải thuộc tên miền đã xác minh ở Resend; mặc định cũng là info@
+ *                               (nhiều hộp thư thì ngăn bằng dấu phẩy)
+ *   RFQ_FROM                    địa chỉ gửi THƯ XÁC NHẬN CHO KHÁCH; mặc định info@
+ *   RFQ_FROM_NOI_BO             địa chỉ gửi THƯ BÁO VỀ CÔNG TY; mặc định web@kimthanhdong.com
+ *                               (cả hai phải thuộc tên miền đã xác minh ở Resend; web@ không cần hộp thư thật)
  *
  * Gửi được email về công ty thì gửi thêm một thư xác nhận cho khách (theo ngôn ngữ
  * khách đang xem), trả lời thư đó là về thẳng RFQ_INBOX. Thư cho khách lỗi thì bỏ qua.
@@ -35,8 +38,14 @@ import {
 export const runtime = 'nodejs'
 export const maxDuration = 30
 
-const INBOX = process.env.RFQ_INBOX || 'info@kimthanhdong.com'
+const INBOX = (process.env.RFQ_INBOX || 'info@kimthanhdong.com').split(',').map((s) => s.trim()).filter(Boolean)
 const FROM = process.env.RFQ_FROM || 'Kim Thành Đông <info@kimthanhdong.com>'
+/**
+ * 09/12/2026: thư báo về công ty KHÔNG gửi dưới tên info@ nữa. Thư "info@ gửi
+ * cho info@" đi từ máy chủ Resend bị máy chủ email của KTD nhận (Resend báo
+ * Delivered) rồi lọc mất như thư mạo danh — khách gửi RFQ mà info@ không thấy.
+ */
+const FROM_NOI_BO = process.env.RFQ_FROM_NOI_BO || 'Website KTD <web@kimthanhdong.com>'
 
 const fail = (error: RfqError, status: number) => NextResponse.json({ ok: false, error }, { status })
 
@@ -176,12 +185,12 @@ ${items.length ? `<table style="border-collapse:collapse;margin-bottom:14px;font
 ${p.note ? `<p style="margin:0 0 6px"><b>${en ? 'Your note' : 'Ghi chú của quý khách'}</b></p><p style="margin:0 0 14px;white-space:pre-wrap;color:#3d444d">${esc(p.note)}</p>` : ''}
 ${files.length ? `<p style="color:#5a636d">${en ? 'Attached files received' : 'Tệp đính kèm đã nhận'}: ${files.map((f) => esc(f.name)).join(', ')}</p>` : ''}
 <p>${en ? 'To add information, simply reply to this email.' : 'Cần bổ sung thông tin, quý khách chỉ cần trả lời thư này.'}</p>
-<p style="margin-top:20px;color:#5a636d;font-size:13px">Kim Thành Đông · ${INBOX} · www.kimthanhdong.com</p>
+<p style="margin-top:20px;color:#5a636d;font-size:13px">Kim Thành Đông · ${INBOX[0]} · www.kimthanhdong.com</p>
 </div>`
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [p.email], reply_to: INBOX, subject: tieuDe, html }),
+    body: JSON.stringify({ from: FROM, to: [p.email], reply_to: INBOX[0], subject: tieuDe, html }),
     cache: 'no-store',
   })
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`)
@@ -244,8 +253,8 @@ export async function POST(request: Request) {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from: FROM,
-          to: [INBOX],
+          from: FROM_NOI_BO,
+          to: INBOX,
           reply_to: p.email,
           subject: `[${code}] ${loai} — ${p.company}`,
           html: buildHtml(code, p, items, files, attachments.length > 0, linkAdmin),
