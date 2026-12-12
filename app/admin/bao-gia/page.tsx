@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { COT_YEU_CAU, gioVN, tenLoai, tomTat, type YeuCauBaoGia } from '@/lib/admin/bao-gia'
+import { BangYeuCau } from '@/components/admin/BangYeuCau'
+import { COT_YEU_CAU, type YeuCauBaoGia } from '@/lib/admin/bao-gia'
 import { supabaseServer } from '@/lib/supabase/server'
 import { cx } from '@/lib/utils'
 
@@ -10,7 +11,8 @@ type Loc = 'moi' | 'da-xu-ly' | 'tat-ca'
 
 export default async function AdminBaoGia({ searchParams }: { searchParams: { loc?: string; q?: string; trang?: string } }) {
   const sb = supabaseServer()
-  const loc: Loc = searchParams.loc === 'da-xu-ly' || searchParams.loc === 'tat-ca' ? searchParams.loc : 'moi'
+  // Mặc định Tất cả (team 12/12/2026) — cột Trạng thái xử lý cho biết dòng nào chưa làm.
+  const loc: Loc = searchParams.loc === 'da-xu-ly' || searchParams.loc === 'moi' ? searchParams.loc : 'tat-ca'
   const q = (searchParams.q ?? '').trim().slice(0, 80)
   const trang = Math.max(1, Number(searchParams.trang) || 1)
   const off = (trang - 1) * MOI_TRANG
@@ -40,7 +42,7 @@ export default async function AdminBaoGia({ searchParams }: { searchParams: { lo
         <div>
           <h1 className="font-display text-[22px] font-bold text-ktd-600">Yêu cầu báo giá</h1>
           <p className="text-[13px] text-ink-600">
-            Mọi yêu cầu khách gửi từ nút "Báo giá" và "Gửi yêu cầu tìm hàng" trên web đều nằm ở đây. {soMoi ? <b className="text-quote">{soMoi} yêu cầu mới</b> : 'Không có yêu cầu mới.'}
+            Mọi yêu cầu khách gửi từ nút "Báo giá" và "Gửi yêu cầu tìm hàng" trên web đều nằm ở đây. {soMoi ? <b className="text-quote">{soMoi} yêu cầu chưa xử lý</b> : 'Không còn yêu cầu chưa xử lý.'}
           </p>
         </div>
       </div>
@@ -63,7 +65,7 @@ export default async function AdminBaoGia({ searchParams }: { searchParams: { lo
 
       <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-hairline bg-white p-4">
         <div className="flex gap-1 rounded-md bg-surface p-1 text-[13px] font-semibold">
-          {([['moi', 'Mới'], ['da-xu-ly', 'Đã xử lý'], ['tat-ca', 'Tất cả']] as [Loc, string][]).map(([l, ten]) => (
+          {([['tat-ca', 'Tất cả'], ['moi', 'Chưa xử lý'], ['da-xu-ly', 'Đã xử lý']] as [Loc, string][]).map(([l, ten]) => (
             <Link key={l} href={link(l)} className={cx('rounded px-3 py-1.5', loc === l ? 'bg-white text-ktd-600 shadow-sm' : 'text-ink-600 hover:text-ink-900')}>
               {ten}
             </Link>
@@ -81,55 +83,10 @@ export default async function AdminBaoGia({ searchParams }: { searchParams: { lo
       </div>
 
       <p className="mb-2 text-[13px] text-ink-600">{tong} yêu cầu{q ? ' phù hợp' : ''} · trang {trang}/{soTrang}</p>
-      <table className="w-full border-collapse overflow-hidden rounded-xl border border-hairline bg-white text-[14px]">
-        <thead>
-          <tr className="bg-surface text-left text-[12px] uppercase tracking-wider text-ink-500">
-            <th className="px-3 py-2.5 font-semibold">Lúc gửi</th>
-            <th className="px-3 py-2.5 font-semibold">Mã</th>
-            <th className="px-3 py-2.5 font-semibold">Loại</th>
-            <th className="px-3 py-2.5 font-semibold">Khách</th>
-            <th className="px-3 py-2.5 font-semibold">Liên hệ</th>
-            <th className="px-3 py-2.5 font-semibold">Nội dung</th>
-            <th className="px-3 py-2.5 font-semibold">Email báo</th>
-            <th className="px-3 py-2.5"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {ds.map((y, i) => (
-            <tr key={y.ma} className={cx(i % 2 ? 'bg-surface/50' : '', y.trang_thai === 'moi' && 'font-medium')}>
-              <td className="whitespace-nowrap px-3 py-2 text-ink-700">{gioVN(y.tao_luc)}</td>
-              <td className="whitespace-nowrap px-3 py-2 font-mono text-[13px] text-ink-700">{y.ma}</td>
-              <td className="px-3 py-2">
-                <span className={cx('whitespace-nowrap rounded px-2 py-0.5 text-[12px] font-semibold', y.loai === 'find' ? 'bg-amber-100 text-amber-800' : 'bg-ktd-50 text-ktd-600')}>{tenLoai(y.loai)}</span>
-              </td>
-              <td className="px-3 py-2 text-ink-900">
-                {y.ten}
-                <span className="block text-[13px] font-normal text-ink-600">{y.cong_ty}</span>
-              </td>
-              <td className="px-3 py-2 text-[13px] font-normal text-ink-700">
-                {y.dien_thoai}
-                <span className="block">{y.email}</span>
-              </td>
-              <td className="px-3 py-2 text-[13px] font-normal text-ink-700">{tomTat(y)}</td>
-              <td className="px-3 py-2 text-[13px] font-normal">
-                {y.email_da_gui ? <span className="text-green-700">Đã gửi</span> : <span className="text-ink-500" title={y.email_loi ?? ''}>Chưa</span>}
-              </td>
-              <td className="px-3 py-2 text-right">
-                <Link href={`/admin/bao-gia/${y.ma}`} className="whitespace-nowrap font-semibold text-ktd-600 hover:underline">
-                  {y.trang_thai === 'moi' ? 'Xem →' : 'Xem lại →'}
-                </Link>
-              </td>
-            </tr>
-          ))}
-          {!ds.length && (
-            <tr>
-              <td colSpan={8} className="px-3 py-8 text-center text-ink-500">
-                {loc === 'moi' ? 'Không có yêu cầu mới.' : 'Chưa có yêu cầu nào.'}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      <BangYeuCau
+        ds={ds}
+        chuTrong={loc === 'moi' ? 'Không còn yêu cầu chưa xử lý.' : loc === 'da-xu-ly' ? 'Chưa có yêu cầu nào đã xử lý.' : 'Chưa có yêu cầu nào.'}
+      />
       {soTrang > 1 && (
         <p className="mt-3 flex gap-3 text-[13px]">
           {trang > 1 && <Link href={link(loc, trang - 1)} className="font-semibold text-ktd-600 hover:underline">← Trang trước</Link>}

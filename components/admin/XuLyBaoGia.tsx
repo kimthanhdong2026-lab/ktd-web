@@ -22,7 +22,7 @@ export function XuLyBaoGia({ ma, trangThai, ghiChu }: { ma: string; trangThai: '
       <div>
         <span className="mb-1 block text-[13px] font-medium text-ink-700">Trạng thái</span>
         <span className={cx('inline-block rounded px-2.5 py-1 text-[13px] font-semibold', daXuLy ? 'bg-green-50 text-green-700' : 'bg-amber-100 text-amber-800')}>
-          {daXuLy ? 'Đã xử lý' : 'Mới — chưa xử lý'}
+          {daXuLy ? 'Đã xử lý' : 'Chưa xử lý'}
         </span>
       </div>
       <button
@@ -31,7 +31,7 @@ export function XuLyBaoGia({ ma, trangThai, ghiChu }: { ma: string; trangThai: '
         onClick={() => batDau(async () => baoCao(await doiTrangThaiYeuCau(ma, daXuLy ? 'moi' : 'da-xu-ly')))}
         className={daXuLy ? 'btn-secondary min-h-[40px] px-4' : 'btn-primary min-h-[40px] px-4'}
       >
-        {dangLuu ? 'Đang lưu…' : daXuLy ? 'Chuyển lại thành Mới' : '✓ Đánh dấu đã xử lý'}
+        {dangLuu ? 'Đang lưu…' : daXuLy ? 'Chuyển lại thành Chưa xử lý' : '✓ Đánh dấu đã xử lý'}
       </button>
       <label className="block">
         <span className="mb-1 block text-[13px] font-medium text-ink-700">Ghi chú nội bộ (khách không thấy)</span>

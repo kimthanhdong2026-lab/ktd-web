@@ -24,7 +24,25 @@ export async function doiTrangThaiYeuCau(ma: string, trangThai: TrangThaiYeuCau)
       .eq('ma', ma)
     if (error) return { ok: false, loi: error.message }
     revalidatePath('/admin/bao-gia', 'layout')
-    return { ok: true, thongBao: trangThai === 'da-xu-ly' ? 'Đã đánh dấu xử lý xong.' : 'Đã chuyển lại thành Mới.' }
+    return { ok: true, thongBao: trangThai === 'da-xu-ly' ? 'Đã đánh dấu xử lý xong.' : 'Đã chuyển lại thành Chưa xử lý.' }
+  } catch (e) {
+    return { ok: false, loi: loiCua(e) }
+  }
+}
+
+/** Đổi trạng thái nhiều yêu cầu một lần — ô chọn ở trang danh sách (team đề nghị 12/12/2026). */
+export async function doiTrangThaiNhieu(mas: string[], trangThai: TrangThaiYeuCau): Promise<KetQua> {
+  try {
+    await batBuocDangNhap()
+    const ds = Array.from(new Set(mas.filter((m) => typeof m === 'string' && m.length <= 40))).slice(0, 200)
+    if (!ds.length) return { ok: false, loi: 'Chưa chọn yêu cầu nào.' }
+    const { error } = await supabaseServer()
+      .from('yeu_cau_bao_gia')
+      .update({ trang_thai: trangThai, xu_ly_luc: trangThai === 'da-xu-ly' ? new Date().toISOString() : null })
+      .in('ma', ds)
+    if (error) return { ok: false, loi: error.message }
+    revalidatePath('/admin/bao-gia', 'layout')
+    return { ok: true, thongBao: `Đã chuyển ${ds.length} yêu cầu sang "${trangThai === 'da-xu-ly' ? 'Đã xử lý' : 'Chưa xử lý'}".` }
   } catch (e) {
     return { ok: false, loi: loiCua(e) }
   }
