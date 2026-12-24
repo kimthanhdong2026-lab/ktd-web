@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { anHienSanPham } from '@/app/admin/actions'
+import { anHienSanPham, xoaSanPham } from '@/app/admin/actions'
 import { urlAnh } from '@/lib/noi-dung/anh'
 
 export interface SanPhamTomTat {
@@ -52,8 +52,24 @@ export function DanhSachSanPham({
     })
   }
 
+  const [loi, setLoi] = useState('')
+  const xoa = (r: SanPhamTomTat) => {
+    if (!window.confirm(`Xóa hẳn sản phẩm ${r.part} — ${r.name_vi}?\nKhông hoàn tác được. Nếu chỉ muốn tạm giấu thì bỏ tích "Hiện".`)) return
+    batDau(async () => {
+      const kq = await xoaSanPham(r.part)
+      if (!kq.ok) {
+        setLoi(`Không xóa được ${r.part}: ${kq.loi}`)
+        return
+      }
+      setLoi('')
+      setRows((ds) => ds.filter((x) => x.part !== r.part))
+      router.refresh()
+    })
+  }
+
   return (
     <div>
+      {loi && <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{loi}</p>}
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-hairline bg-white p-4">
         <label className="block min-w-[260px] flex-1">
           <span className="mb-1 block text-[13px] font-medium text-ink-700">Tìm theo mã hoặc tên</span>
@@ -107,7 +123,12 @@ export function DanhSachSanPham({
                 </label>
               </td>
               <td className="px-3 py-2 text-right">
-                <Link href={`/admin/san-pham/${r.slug}`} className="whitespace-nowrap font-semibold text-ktd-600 hover:underline">Sửa →</Link>
+                <span className="inline-flex items-center gap-4 whitespace-nowrap">
+                  <Link href={`/admin/san-pham/${r.slug}`} className="font-semibold text-ktd-600 hover:underline">Sửa →</Link>
+                  <button type="button" onClick={() => xoa(r)} disabled={dangLuu} className="text-[13px] text-ink-500 hover:text-red-700 hover:underline">
+                    Xóa
+                  </button>
+                </span>
               </td>
             </tr>
           ))}

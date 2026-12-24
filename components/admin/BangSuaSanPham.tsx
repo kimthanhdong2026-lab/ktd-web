@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
-import { hoanTacSanPham, luuSanPham, xoaSanPham, type DuLieuSanPham } from '@/app/admin/actions'
+import { doiMaHang, hoanTacSanPham, luuSanPham, xoaSanPham, type DuLieuSanPham } from '@/app/admin/actions'
 import { Chu, ChuVE, DanhSach, KhungBang, NutDong, TieuDeNhom } from '@/components/admin/OChung'
 import { TaiAnh, TaiPdf } from '@/components/admin/TaiTep'
 import { NHOM_SAN_PHAM } from '@/lib/admin/nhom-san-pham'
@@ -57,6 +57,24 @@ export function BangSuaSanPham({
       setThongBao(r.ok ? { loai: 'ok', chu: r.thongBao ?? 'Đã hoàn tác.' } : { loai: 'loi', chu: r.loi })
       if (r.ok) router.refresh()
     })
+  const [maMoi, setMaMoi] = useState(sp.part)
+  const doiMa = () => {
+    if (daSua) {
+      setThongBao({ loai: 'loi', chu: 'Đang có thay đổi chưa lưu — bấm Lưu trước rồi mới đổi mã hàng.' })
+      return
+    }
+    if (!window.confirm(`Đổi mã hàng ${s.part} thành ${maMoi.trim()}?`)) return
+    batDau(async () => {
+      const r = await doiMaHang(s.part, maMoi)
+      if (!r.ok) {
+        setThongBao({ loai: 'loi', chu: r.loi })
+        return
+      }
+      window.alert(r.thongBao ?? 'Đã đổi mã hàng.')
+      // Tải lại hẳn trang theo đường dẫn (có thể mới) để mọi phần đọc lại mã mới.
+      window.location.assign(`/admin/san-pham/${r.slug ?? s.slug}?khoi=${nhom || 'sp.dau'}`)
+    })
+  }
   const xoa = () => {
     if (!window.confirm(`Xóa hẳn sản phẩm ${s.part} — ${s.name_vi}?\nKhông hoàn tác được.`)) return
     batDau(async () => {
@@ -108,8 +126,13 @@ export function BangSuaSanPham({
       hoanTac={hoanTac}
       soBanTruoc={soBanTruoc}
       them={
-        <button type="button" onClick={xoa} disabled={dangLuu} className="text-[13px] text-ink-500 hover:text-red-700">
-          Xóa sản phẩm
+        <button
+          type="button"
+          onClick={xoa}
+          disabled={dangLuu}
+          className="rounded-md border border-red-300 px-3 py-1.5 text-[13px] font-semibold text-red-700 hover:bg-red-50"
+        >
+          🗑 Xóa sản phẩm
         </button>
       }
     >
@@ -142,8 +165,20 @@ export function BangSuaSanPham({
       <div className="flex flex-col gap-4">
         <ChuVE nhan="Tên sản phẩm" vi={s.name_vi} en={s.name_en} dat={(vi, en) => dat({ name_vi: vi, name_en: en })} />
         <div className="grid grid-cols-2 gap-3">
-          <Chu nhan="Mã hàng (không đổi được)">
-            <input className="o-nhap" value={s.part} disabled />
+          <Chu nhan="Mã hàng">
+            <div className="flex gap-2">
+              <input className="o-nhap min-w-0 flex-1" value={maMoi} onChange={(e) => setMaMoi(e.target.value)} />
+              {maMoi.trim() !== s.part && (
+                <button type="button" onClick={doiMa} disabled={dangLuu || !maMoi.trim()} className="btn-primary min-h-[40px] whitespace-nowrap px-3 text-[13px]">
+                  Đổi mã
+                </button>
+              )}
+            </div>
+            {maMoi.trim() !== s.part && (
+              <span className="mt-1 block text-[12px] text-ink-500">
+                Mã cũ: {s.part} · <button type="button" className="underline" onClick={() => setMaMoi(s.part)}>giữ mã cũ</button>
+              </span>
+            )}
           </Chu>
           <Chu nhan="Dòng sản phẩm (series)">
             <input className="o-nhap" value={s.series} onChange={(e) => dat({ series: e.target.value })} />

@@ -133,7 +133,7 @@ function ThanhCongCu({ ed, thuMucAnh }: { ed: Editor; thuMucAnh: string }) {
   }
 
   return (
-    <div className="sticky top-12 z-20 flex flex-wrap items-center gap-0.5 rounded-t-lg border border-b-0 border-hairline bg-white px-2 py-1.5">
+    <div className="flex flex-wrap items-center gap-0.5 rounded-t-lg border border-b-0 border-hairline bg-white px-2 py-1.5">
       <select
         value={kieu}
         onChange={(e) => {
@@ -261,8 +261,14 @@ export function TrinhSoan({
   if (!ed) return <div className="min-h-[480px] rounded-lg border border-hairline bg-white" />
   return (
     <div>
-      <ThanhCongCu ed={ed} thuMucAnh={thuMucAnh} />
-      <ThuocTinhAnh ed={ed} />
+      {/* Thanh công cụ + ô thuộc tính ảnh dính ngay DƯỚI thanh Lưu/Đăng của trang
+          soạn (cũng dính) — trước 24/12/2026 hai thanh cùng top-12 nên thanh
+          Lưu/Đăng che mất thanh công cụ khi cuộn. --cao-thanh-tren do
+          SoanBaiViet đo; 48px là thanh Quản trị. */}
+      <div className="sticky z-20 shadow-[0_6px_8px_-8px_rgba(0,0,0,0.25)]" style={{ top: 'calc(48px + var(--cao-thanh-tren, 0px))' }}>
+        <ThanhCongCu ed={ed} thuMucAnh={thuMucAnh} />
+        <ThuocTinhAnh ed={ed} />
+      </div>
       <EditorContent editor={ed} />
     </div>
   )

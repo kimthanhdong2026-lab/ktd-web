@@ -48,6 +48,22 @@ export function SoanBaiViet({
   /** Đã chạy 0026 chưa. */
   coCotMoi: boolean
 }) {
+  // Đo chiều cao thanh Lưu/Đăng (dính trên cùng) để thanh công cụ của trình soạn
+  // dính ngay bên dưới, không bị che — xem TrinhSoan.tsx.
+  const thanhTren = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = thanhTren.current
+    if (!el) return
+    const goc = document.documentElement
+    const dat = () => goc.style.setProperty('--cao-thanh-tren', `${el.offsetHeight}px`)
+    dat()
+    const ro = new ResizeObserver(dat)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      goc.style.removeProperty('--cao-thanh-tren')
+    }
+  }, [])
   const router = useRouter()
   const [d, setD] = useState<DuLieuBaiViet>(dau)
   const [slugMoi, setSlugMoi] = useState(slug)
@@ -142,7 +158,7 @@ export function SoanBaiViet({
       )}
 
       {/* Thanh trên: quay lại, trạng thái, các nút lưu / đăng */}
-      <div className="sticky top-12 z-30 -mx-3 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-surface/95 px-3 py-2 backdrop-blur md:-mx-4 md:px-4">
+      <div ref={thanhTren} className="sticky top-12 z-30 -mx-3 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-surface/95 px-3 py-2 backdrop-blur md:-mx-4 md:px-4">
         <Link href="/admin/tin-tuc" className="text-[13px] font-semibold text-ktd-600 hover:underline">← Tin tức</Link>
         <span className={cx('rounded px-2 py-0.5 text-[12px] font-semibold', d.visible ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800')}>
           {d.visible ? 'Đã đăng' : 'Nháp'}

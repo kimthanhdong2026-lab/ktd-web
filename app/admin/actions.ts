@@ -707,6 +707,47 @@ export async function themSanPham(_: unknown, formData: FormData): Promise<{ loi
   }
 }
 
+/**
+ * Đổi mã hàng (team đề nghị 24/12/2026 — nhập nhầm mã thì sửa, không phải tạo sản
+ * phẩm mới). Khoá chính của bảng là id nên đổi part an toàn. Sản phẩm đang ẨN thì
+ * làm lại đường dẫn theo mã mới; đang HIỆN thì giữ đường dẫn cũ để link đã gửi
+ * khách / Google đã lưu không bị hỏng.
+ */
+export async function doiMaHang(partCu: string, partMoiTho: string): Promise<KetQua & { slug?: string }> {
+  try {
+    await batBuocDangNhap()
+    const partMoi = partMoiTho.trim().replace(/\s+/g, ' ')
+    if (!partMoi) return { ok: false, loi: 'Mã hàng không được để trống.' }
+    if (partMoi.length > 60) return { ok: false, loi: 'Mã hàng dài quá 60 ký tự.' }
+    if (partMoi === partCu) return { ok: false, loi: 'Mã mới giống mã cũ.' }
+    const sb = supabaseServer()
+    const { data: sp } = await sb.from('products').select('slug,name_vi,visible').eq('part', partCu).maybeSingle()
+    if (!sp) return { ok: false, loi: `Không tìm thấy sản phẩm mã ${partCu}.` }
+    const { data: trung } = await sb.from('products').select('name_vi').eq('part', partMoi).maybeSingle()
+    if (trung) return { ok: false, loi: `Mã ${partMoi} đã có sản phẩm khác dùng (${trung.name_vi}).` }
+
+    let slug = sp.slug as string
+    if (!sp.visible) {
+      slug = slugify(`${sp.name_vi} ${partMoi}`)
+      const { data: coSlug } = await sb.from('products').select('part').eq('slug', slug).neq('part', partCu).maybeSingle()
+      if (coSlug) slug = `${slug}-${Date.now().toString(36)}`
+    }
+    const { error } = await sb.from('products').update({ part: partMoi, slug, updated_at: new Date().toISOString() }).eq('part', partCu)
+    if (error) return { ok: false, loi: error.message }
+    await sb.from('noi_dung_lich_su').update({ khoa: `sp.${partMoi}` }).eq('khoa', `sp.${partCu}`)
+    lamTuoi()
+    return {
+      ok: true,
+      slug,
+      thongBao: sp.visible
+        ? `Đã đổi mã thành ${partMoi}. Đường dẫn trên web giữ nguyên vì sản phẩm đang hiện.`
+        : `Đã đổi mã thành ${partMoi}.`,
+    }
+  } catch (e) {
+    return { ok: false, loi: loiCua(e) }
+  }
+}
+
 /** Xóa hẳn một sản phẩm (ảnh trên kho giữ nguyên). Trang gọi phải hỏi lại trước. */
 export async function xoaSanPham(part: string): Promise<KetQua> {
   try {
